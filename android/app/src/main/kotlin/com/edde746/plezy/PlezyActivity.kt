@@ -133,6 +133,7 @@ class PlezyActivity : FlutterActivity() {
   private var activityStarted = false
   private val externalPlayerChannel = ExternalPlayerChannel(this)
   private val userCertificateChannel = UserCertificateChannel()
+  private val desktopFullscreen = DesktopFullscreenController(this)
   private val appIconChannel = AppIconChannel(this)
   private val exitDiagnosticsRequested = AtomicBoolean(false)
 
@@ -595,6 +596,16 @@ class PlezyActivity : FlutterActivity() {
     }
   }
 
+  override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+    super.onTopResumedActivityChanged(isTopResumedActivity)
+    if (isTopResumedActivity) desktopFullscreen.onTopResumed()
+  }
+
+  override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+    super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+    desktopFullscreen.onMultiWindowModeChanged(isInMultiWindowMode)
+  }
+
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     handleDeepLinkIntent(intent)
@@ -882,6 +893,10 @@ class PlezyActivity : FlutterActivity() {
       when (call.method) {
         "getTvDetection" -> result.success(getAndroidTvDetection())
         "getDeviceName" -> result.success(getDeviceName())
+        "setDesktopFullscreen" -> {
+          desktopFullscreen.setWanted(call.arguments as? Boolean ?: false)
+          result.success(null)
+        }
         "getPerformanceSignals" -> result.success(getPerformanceSignals())
         "getVideoDecodeCapabilities" -> result.success(MediaCodecQuery.hardwareVideoDecodeSupport())
         "getBackgroundWorkSignals" -> result.success(

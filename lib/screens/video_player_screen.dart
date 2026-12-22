@@ -78,6 +78,7 @@ import '../services/subtitle_preference.dart';
 import '../services/track_manager.dart';
 import '../services/track_selection_service.dart';
 import '../services/ambient_lighting_service.dart';
+import '../services/desktop_mode_fullscreen_service.dart';
 import '../services/video_filter_manager.dart';
 import '../services/video_volume_controller.dart';
 import '../services/pip_service.dart';
@@ -2262,6 +2263,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
           // keeps the activity resumed and lets Android re-show the bars. The
           // guard answers the engine's re-show callback until release.
           ImmersiveModeGuard.acquire(this);
+          DesktopModeFullscreenService.enter();
         } catch (e) {
           appLogger.w('Failed to set orientation', error: e);
           // Don't crash if orientation fails - video can still play
@@ -2443,6 +2445,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     final existing = _systemUiRestoreOperation;
     if (existing != null) return existing;
     if (_activeRouteGuard.identityFor(this) == null) return Future<void>.value();
+    DesktopModeFullscreenService.exit();
     if (PlatformDetector.isDesktopOS() && _exitFullscreenOnPlayerClose) {
       unawaited(FullscreenStateManager().exitFullscreen());
     }
